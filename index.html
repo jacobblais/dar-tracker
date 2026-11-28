@@ -1,0 +1,200 @@
+TEST
+line2<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAR Drill Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's drill clipboard, direct and practical
+   IDEA: the training card a player keeps beside the controller, one card per drill
+   PICTURE: the drill cards and their rep counters are the picture
+   COLOUR and TYPE: arena turf green, chalk white, boost orange; Chakra Petch + Inter
+   LAYOUT: stats strip on top, then the 8 drill cards in order, video clips inside each */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f3,#0c1f18);--card:light-dark(#ffffff,#123126);--ink:light-dark(#11241c,#eef5f0);
+--mute:light-dark(#4c6157,#a9c1b5);--line:light-dark(#d6e2da,#24473a);--turf:light-dark(#0f5a3f,#1c7a55);
+--boost:#ff6a13;--boostink:#1a0d03;--soft:light-dark(#e8f1eb,#183d30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--turf);color:#f2fbf6;padding-bottom:28px}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{max-width:68ch;margin:10px 0 0;color:#d4ece0}
+header a{color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.stat{background:rgba(0,0,0,.22);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:700 clamp(26px,4vw,36px)/1 "Chakra Petch",sans-serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:#cfe7da}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.seg{display:inline-flex;background:rgba(0,0,0,.25);border-radius:999px;padding:4px}
+.seg button{min-height:40px;border:0;border-radius:999px;padding:0 16px;background:transparent;color:#e7f6ee;font:600 15px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#0f3d2e}
+.note{font-size:13px;color:#cfe7da}
+main .wrap{display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px}
+.num{font:700 15px "Chakra Petch",sans-serif;color:var(--turf)}
+:root[data-theme=dark] .num{color:#6fd3a5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .num{color:#6fd3a5}}
+.card h2{font-size:clamp(24px,3vw,30px);margin:4px 0 10px}
+.card ol,.card ul{margin:8px 0;padding-left:1.3em}
+.card li{margin:4px 0}
+.goal{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px}
+.goal b{color:var(--ink)}
+.player{position:relative;aspect-ratio:16/9;margin-top:14px;border-radius:12px;overflow:hidden;background:#000}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.clips{display:grid;gap:8px;margin-top:10px}
+.clip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.clip .t{font-weight:600;flex:1 1 180px}
+.clip .r{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.play{background:var(--boost);border-color:var(--boost);color:var(--boostink)}
+.btn:focus-visible,.seg button:focus-visible{outline:3px solid var(--boost);outline-offset:2px}
+.counter{background:var(--soft);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start}
+.big{display:flex;align-items:baseline;gap:10px}
+.big b{font:700 clamp(44px,6vw,60px)/1 "Chakra Petch",sans-serif;font-variant-numeric:tabular-nums}
+.big span{color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}
+.meta strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pad button{min-height:52px;font-size:18px}
+.pad .add{background:var(--turf);border-color:var(--turf);color:#fff}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:end;height:56px}
+.week div{background:var(--turf);border-radius:4px 4px 0 0;min-height:3px;opacity:.85}
+.wl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:12px;color:var(--mute);text-align:center;margin-top:-6px}
+.tip{font-size:14px;color:var(--mute);margin-top:8px}
+footer{font-size:14px;color:var(--mute)}
+footer .wrap{display:grid;gap:10px}
+#reset{justify-self:start}
+.confirm{display:none;gap:8px;flex-wrap:wrap;align-items:center}
+.confirm.on{display:flex}
+@media(max-width:760px){.card{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.big b.bump{animation:b .25s ease}@keyframes b{50%{transform:scale(1.12);color:var(--boost)}}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>Directional Air Roll drill tracker</h1>
+<p>The 8 exercises from LosfeldRL's <a href="https://www.youtube.com/watch?v=NTOBUcqFLVs">Losfeld Method of Directional Air-Roll</a>, in his order from easiest to hardest. He asks for at least 30 minutes a day, for at least a week. Count your reps on each card, and rewatch his exact demo in the player on each card.</p>
+<div class="stats">
+<div class="stat"><b id="sToday">0</b><span>reps today</span></div>
+<div class="stat"><b id="sTotal">0</b><span>reps all time</span></div>
+<div class="stat"><b id="sStreak">0</b><span>day streak</span></div>
+<div class="stat"><b id="sDays">0</b><span>days trained</span></div>
+</div>
+<div class="bar">
+<div class="seg" role="group" aria-label="Air roll direction">
+<button id="dirL" aria-pressed="true">Air roll left</button>
+<button id="dirR" aria-pressed="false">Air roll right</button>
+</div>
+<span class="note" id="dirNote">Inputs shown for air roll left, like the video.</span>
+</div>
+<p class="note" id="saveNote">Loading your saved counts…</p>
+</div>
+</header>
+
+<main class="band"><div class="wrap" id="list"></div></main>
+
+<footer class="band"><div class="wrap">
+<p>Each player starts at the clip's first second and stops at its last. Play here switches a card's player to another clip; YouTube opens the full video at that time. Every rule: start each input when the hood faces you (the start of a revolution), and hold boost through a pattern unless the drill says to tap it. If the camera swings, you turned; if it stays put, you went straight.</p>
+<button class="btn" id="reset">Reset all counts</button>
+<div class="confirm" id="confirm"><span>Erase every count? This can't be undone.</span><button class="btn" id="yes">Erase</button><button class="btn" id="no">Keep</button></div>
+</div></footer>
+
+<script>
+{
+const V="NTOBUcqFLVs";
+const hms=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
+const EX=[
+{id:"e1",name:"Tornado into reverse tornado",steps:["Hold air roll and boost while flying up.","One revolution with the stick far {R} (tornado spin), the next with it far {L} (reverse tornado). Keep alternating.","Switch exactly when the hood faces you."],goal:"You go straight, and every switch lands at the start of a revolution. It trains tempo.",unit:"revolutions",clips:[["Exercise demo",7066,7104],["Theory: what tornado spins do",1906,2302]]},
+{id:"e2",name:"Vertical up and down, in 3 phases",steps:["Get the car vertical, tap boost, hold air roll.","Phase 1: one quick up or down tap per revolution (up, down, up, down).","Phase 2: hold up for half a revolution, then down for half.","Phase 3: hold up for a whole revolution, then down for a whole one.","Hold boost whenever you hold an input."],goal:"Each phase goes straight, because the inputs cancel each other out.",unit:"revolutions",clips:[["Exercise demo",7104,7193],["Theory: feeling, constants, tempo",2338,2820]]},
+{id:"e3",name:"Clocks and double clocks",steps:["Clock: start far {R} and draw one clockwise circle per revolution, finishing as the hood faces you again.","Drifting {L}? Start from up-{R} instead, and stay a little longer on the {L} side while the car is upside down.","Double clock: two circles per revolution, “one-two, one-two”. Train both, but never drop the single clock.","Feel for the small push at the end of each circle, near up-{R}."],goal:"10 clean clocks in a row with the camera barely moving.",unit:"clocks",clips:[["Exercise demo",7193,7337],["Theory: the clock",2886,3417],["Theory: why the diagonals feel strongest",3418,3645]]},
+{id:"e4",name:"Lock and clock",steps:["Give a directional input at the start of a revolution: up-{R} to turn {R}, down-{R} to turn {L}.","Hold it until the nose faces where you want to go.","Clock to go straight that way (“lock it”), then repeat.","Late on the clock? Speed up to finish it in time (“catch the clock”). Lost? Stick far {R} or let go, and restart next revolution (“refresh the car”)."],goal:"You turn to a chosen target and go straight again. It's a learning drill, not how you'll really turn.",unit:"turns",clips:[["Exercise demo",7337,7450],["Theory: turning with feedback loops",3664,4159]]},
+{id:"e5",name:"Calibrate",steps:["Fly vertically, tapping boost.","Between 25% and 50% of the way through a revolution, hold the stick far {R} (tornado-spin side), then go back to your pattern.","Use it whenever the nose keeps creeping {L} and clocks don't fix it."],goal:"The nose swings back {R} on demand. Losfeld's notes say not to get stuck here: 10 minutes a day, then move on.",unit:"calibrations",clips:[["Exercise demo",7450,7593],["Theory: calibrating",4160,4497]]},
+{id:"e6",name:"Reverse clock halves",steps:["Full reverse clock (counter-clockwise, once per revolution): from the bottom of the stick = hard {L} turn, from the top = hard {R} turn. Good for U-turns in the air.","Slow down-{R} → up: turns you {L}. Slow up-{L} → down: turns you {R}.","Fast down-{R} → up: the car goes vertical. Fast up-{L} → down: it goes horizontal.","Drill: vertical → horizontal → vertical on purpose, then {L} → {R} → {L} on purpose."],goal:"You choose turn or height with the same half-circle, just by speed.",unit:"halves",clips:[["Exercise demo",7593,7806],["Theory: reverse clock and turning 2.0",4497,4890]]},
+{id:"e7",name:"Combos (other feedback loops)",steps:["Left-right: fast alternation. Goes straight; hold one side longer to turn.","Up-down: must be fast or you'll turn. Keeps the nose steady, useful in air dribbles.","Reverse double clock: two counter-clockwise circles per revolution from the bottom. Feels pulled from the front.","Diagonals (up-{R} ↔ down-{R}): optional.","Use these in place of clocks in your run-through."],goal:"Every combo goes straight when it's in time and symmetrical.",unit:"reps",clips:[["Exercise demo",7806,7930],["Theory: reverse double clock and combos",4949,5530]]},
+{id:"e8",name:"Mix it all, vertically",steps:["Fly vertically and chain the drills freely, e.g. up-down for one revolution → clock → calibrate → slow reverse clock → lock and clock.","Crashing is fine. Land and start again.","Then take it to Lethamyr's Neon Heart Rings map (PC), which Losfeld calls maybe the easiest rings map."],goal:"You switch patterns mid-flight without losing your direction. This is what turns drills into flying.",unit:"flights",clips:[["Exercise demo",7930,8124],["Tips: wall air dribbles",5955,6027],["Tips: getting a flip reset",6027,6068]]}
+];
+const src=(c,auto)=>`https://www.youtube-nocookie.com/embed/${V}?start=${c[1]}&end=${c[2]}&rel=0&modestbranding=1${auto?"&autoplay=1":""}`;
+const KEY="dar-tracker-v1";
+let state={dir:"L",c:{}};let db=null,docRef=null,saveT=null;
+const day=d=>{const x=d||new Date();return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dirText=s=>{const R=state.dir==="L"?"right":"left",L=state.dir==="L"?"left":"right";return esc(s).replace(/\{R\}/g,R).replace(/\{L\}/g,L)};
+const get=id=>{const v=state.c[id];return v&&typeof v==="object"&&v.days&&typeof v.days==="object"?v:{days:{}}};
+const sum=o=>Object.values(o).reduce((a,b)=>a+(Number(b)||0),0);
+function render(){
+const list=document.getElementById("list");
+list.innerHTML=EX.map((e,i)=>`<article class="card" id="${e.id}">
+<div><div class="num">Exercise ${i+1} of 8</div><h2>${esc(e.name)}</h2>
+<ol>${e.steps.map(s=>`<li>${dirText(s)}</li>`).join("")}</ol>
+<div class="goal"><b>Done when:</b> ${dirText(e.goal)}</div>
+<div class="player"><iframe id="p-${e.id}" src="${src(e.clips[0],0)}" title="${esc(e.name)}: ${esc(e.clips[0][0])}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<div class="clips">${e.clips.map((c,j)=>`<div class="clip"><span class="t">${esc(c[0])}</span><span class="r">${hms(c[1])}–${hms(c[2])}</span>
+<button class="btn ${j===0?"play":""}" data-p="${e.id}" data-j="${j}" aria-pressed="${j===0}">Play here</button>
+<a class="btn" href="https://www.youtube.com/watch?v=${V}&t=${c[1]}s" target="_blank" rel="noopener">YouTube</a></div>`).join("")}</div></div>
+<div class="counter"><div class="big"><b data-today="${e.id}">0</b><span>${esc(e.unit)} today</span></div>
+<div class="meta"><span>Total <strong data-total="${e.id}">0</strong></span><span>Best day <strong data-best="${e.id}">0</strong></span><span>Days <strong data-days="${e.id}">0</strong></span></div>
+<div class="pad"><button class="btn" data-a="${e.id}" data-n="-1" aria-label="Remove one ${esc(e.unit)}">−1</button><button class="btn add" data-a="${e.id}" data-n="1">+1</button><button class="btn add" data-a="${e.id}" data-n="5">+5</button><button class="btn add" data-a="${e.id}" data-n="10">+10</button></div>
+<div><div class="week" data-week="${e.id}"></div><div class="wl" data-wl="${e.id}"></div></div>
+<p class="tip">Last 7 days, ending today.</p></div></article>`).join("");
+update();
+}
+function update(){
+const t=day();let today=0,total=0;const all=new Set();
+for(const e of EX){const d=get(e.id).days;const tv=Number(d[t])||0,tot=sum(d);today+=tv;total+=tot;Object.keys(d).forEach(k=>{if(d[k]>0)all.add(k)});
+const set=(a,v)=>{const el=document.querySelector(`[data-${a}="${e.id}"]`);if(el)el.textContent=v};
+set("today",tv);set("total",tot);set("best",Math.max(0,...Object.values(d).map(Number).filter(n=>n>0)));set("days",Object.values(d).filter(n=>n>0).length);
+const days=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);return x});
+const vals=days.map(x=>Number(d[day(x)])||0),mx=Math.max(1,...vals);
+const w=document.querySelector(`[data-week="${e.id}"]`);if(w)w.innerHTML=vals.map((v,i)=>`<div style="height:${Math.max(5,v/mx*100)}%" title="${v}"></div>`).join("");
+const wl=document.querySelector(`[data-wl="${e.id}"]`);if(wl)wl.innerHTML=days.map(x=>`<span>${"SMTWTFS"[x.getDay()]}</span>`).join("");}
+let streak=0;const x=new Date();if(!all.has(day(x)))x.setDate(x.getDate()-1);while(all.has(day(x))){streak++;x.setDate(x.getDate()-1)}
+document.getElementById("sToday").textContent=today;document.getElementById("sTotal").textContent=total;
+document.getElementById("sStreak").textContent=streak;document.getElementById("sDays").textContent=all.size;
+}
+function persist(){
+try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+if(docRef){clearTimeout(saveT);saveT=setTimeout(()=>{docRef.set(state).catch(()=>{document.getElementById("saveNote").textContent="Couldn't save to your account just now. Counts are kept in this browser."})},600)}
+}
+function setDir(d){state.dir=d;document.getElementById("dirL").setAttribute("aria-pressed",d==="L");document.getElementById("dirR").setAttribute("aria-pressed",d==="R");
+document.getElementById("dirNote").textContent=d==="L"?"Inputs shown for air roll left, like the video.":"Inputs mirrored for air roll right. The video shows air roll left.";render()}
+document.getElementById("dirL").onclick=()=>{setDir("L");persist()};
+document.getElementById("dirR").onclick=()=>{setDir("R");persist()};
+document.getElementById("list").addEventListener("click",ev=>{const p=ev.target.closest("[data-p]");
+if(p){const e=EX.find(x=>x.id===p.dataset.p),j=Number(p.dataset.j),f=document.getElementById("p-"+e.id);
+f.src=src(e.clips[j],1);f.title=e.name+": "+e.clips[j][0];
+document.querySelectorAll(`[data-p="${e.id}"]`).forEach(b=>{const on=b===p;b.classList.toggle("play",on);b.setAttribute("aria-pressed",on)});return}
+const b=ev.target.closest("[data-a]");if(!b)return;
+const id=b.dataset.a,n=Number(b.dataset.n),c=get(id),t=day();c.days[t]=Math.max(0,(Number(c.days[t])||0)+n);state.c[id]=c;update();
+const el=document.querySelector(`[data-today="${id}"]`);if(el){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}persist()});
+document.getElementById("reset").onclick=()=>document.getElementById("confirm").classList.add("on");
+document.getElementById("no").onclick=()=>document.getElementById("confirm").classList.remove("on");
+document.getElementById("yes").onclick=()=>{state.c={};document.getElementById("confirm").classList.remove("on");update();persist()};
+function load(o){if(o&&typeof o==="object"){if(o.dir==="L"||o.dir==="R")state.dir=o.dir;if(o.c&&typeof o.c==="object")state.c=o.c}}
+try{load(JSON.parse(localStorage.getItem(KEY)||"null"))}catch(e){}
+setDir(state.dir);
+const note=document.getElementById("saveNote");
+const timer=setTimeout(()=>{note.textContent="Counts are saved in this browser only."},10000);
+(async()=>{try{
+const dbx=await (window.claude&&window.claude.use?window.claude.use("db"):null);
+const user=await (window.claude&&window.claude.use?window.claude.use("user"):null);
+if(!dbx||!user){clearTimeout(timer);note.textContent="Counts are saved in this browser only.";return}
+const uid=await user.id();db=dbx;docRef=db.collection("data/users/"+uid).doc("tracker");
+const snap=await docRef.get();clearTimeout(timer);
+const remote=snap&&(typeof snap.data==="function"?snap.data():snap);
+if(remote&&remote.c){load(remote);setDir(state.dir);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+else if(Object.keys(state.c).length){docRef.set(state).catch(()=>{})}
+note.textContent="Counts are saved to your account, so they follow you to any device.";
+}catch(e){clearTimeout(timer);note.textContent="Counts are saved in this browser only."}})();
+}
+</script>
+</body>
+</html>
